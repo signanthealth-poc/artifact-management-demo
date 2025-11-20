@@ -1,0 +1,78 @@
+name: Multi-Artifact Demo
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/**'
+
+jobs:
+  generate-artifacts:
+    name: Generate Different Artifact Types
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Create documentation artifacts
+      run: |
+        mkdir -p docs-output
+        echo "# Project Documentation" > docs-output/README.md
+        echo "Generated at: $(date)" >> docs-output/README.md
+        echo "This demonstrates documentation artifacts in GitHub Actions." >> docs-output/README.md
+        
+    - name: Create logs artifacts
+      run: |
+        mkdir -p logs
+        echo "$(date): Application started" > logs/app.log
+        echo "$(date): Processing request" >> logs/app.log
+        echo "$(date): Request completed" >> logs/app.log
+        
+    - name: Create config artifacts
+      run: |
+        mkdir -p configs
+        echo '{"env": "demo", "debug": true, "version": "'${{ github.run_number }}'"}' > configs/config.json
+        echo 'DATABASE_URL=demo://localhost:5432/demo' > configs/.env.example
+        
+    - name: Upload documentation
+      uses: actions/upload-artifact@v4
+      with:
+        name: documentation
+        path: docs-output/
+        
+    - name: Upload logs
+      uses: actions/upload-artifact@v4
+      with:
+        name: application-logs
+        path: logs/
+        retention-days: 1
+        
+    - name: Upload configurations
+      uses: actions/upload-artifact@v4
+      with:
+        name: config-files
+        path: configs/
+
+  use-artifacts:
+    name: Consume Artifacts
+    runs-on: ubuntu-latest
+    needs: generate-artifacts
+    
+    steps:
+    - name: Download all artifacts
+      uses: actions/download-artifact@v4
+      
+    - name: Display artifact structure
+      run: |
+        echo "=== Downloaded Artifacts ==="
+        find . -type f -name "*" | sort
+        echo ""
+        echo "=== Documentation Content ==="
+        cat documentation/README.md
+        echo ""
+        echo "=== Config Content ==="
+        cat config-files/config.json
+        echo ""
+        echo "=== Log Content ==="
+        cat application-logs/app.log

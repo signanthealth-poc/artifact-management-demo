@@ -1,0 +1,29 @@
+{
+  "name": "artifact-management-demo",
+  "version": "1.0.0",
+  "description": "GitHub Actions artifact management demo with Node.js Express app",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "build": "npm run test && cp -r src/ dist/ && cp package*.json dist/",
+    "lint": "eslint src/ tests/"
+  },
+  "keywords": ["github-actions", "artifacts", "node.js", "express", "demo"],
+  "author": "GitHub Actions Demo",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.1",
+    "supertest": "^6.3.3",
+    "eslint": "^8.55.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
